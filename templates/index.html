@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="hero">
+    <h1>Nobel Prize Analytics Platform</h1>
+    <p>Explore insights into Nobel Prize patterns using machine learning</p>
+</div>
+
+<div class="cards-container">
+    <div class="card">
+        <h3>Age Insights</h3>
+        <p>Predict the optimal age for winning a Nobel Prize based on your research profile</p>
+        <a href="{{ url_for('age_insights') }}" class="btn">Explore</a>
+    </div>
+    
+    <div class="card">
+        <h3>Gender Insights</h3>
+        <p>Analyze gender patterns and probabilities in Nobel Prize awards</p>
+        <a href="{{ url_for('gender_insights') }}" class="btn">Explore</a>
+    </div>
+    <div class="card">
+    <h3>Field Insights</h3>
+    <p>Predict your most likely Nobel field based on research motivation and profile</p>
+    <a href="{{ url_for('field_insights') }}" class="btn">Explore</a>
+</div>
+
+</div>
+{% endblock %}

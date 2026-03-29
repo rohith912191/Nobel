@@ -1,0 +1,134 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-header">
+    <h2>Field Insights Analysis</h2>
+    <p>Predict your most likely Nobel Prize field based on your research profile and motivation</p>
+</div>
+
+<div class="prediction-section">
+    <h3>Predict Your Nobel Field</h3>
+    <form method="post" class="prediction-form" id="fieldForm">
+        <div class="form-row">
+            <div class="form-group">
+                <label for="gender">Gender:</label>
+                <select id="gender" name="gender" required>
+                    <option value="">Select Gender</option>
+                    <option value="male" {{ 'selected' if user_data and user_data.gender == 'male' else '' }}>Male</option>
+                    <option value="female" {{ 'selected' if user_data and user_data.gender == 'female' else '' }}>Female</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="age">Your Current Age:</label>
+                <input type="number" id="age" name="age" min="18" max="100" 
+                        required>
+            </div>
+        </div>
+        
+        <div class="form-row">
+            <div class="form-group">
+                <label for="organizationCountry">Organization Country:</label>
+                <input type="text" id="organizationCountry" name="organizationCountry" 
+                       value="{{ user_data.organizationCountry if user_data else '' }}" 
+                       autocomplete="off" required>
+                <div class="dropdown-list" id="orgCountryList"></div>
+                <div class="validation-message" id="orgCountryError"></div>
+            </div>
+            
+            <div class="form-group">
+                <label for="organizationName">Organization Name:</label>
+                <input type="text" id="organizationName" name="organizationName" 
+                       value="{{ user_data.organizationName if user_data else '' }}" 
+                       autocomplete="off" required>
+                <div class="dropdown-list" id="orgNameList"></div>
+                <div class="validation-message" id="orgNameError"></div>
+            </div>
+        </div>
+        
+        <div class="form-row">
+            <div class="form-group">
+                <label for="bornCountry">Born Country:</label>
+                <input type="text" id="bornCountry" name="bornCountry" 
+                       value="{{ user_data.bornCountry if user_data else '' }}" 
+                       autocomplete="off" required>
+                <div class="dropdown-list" id="bornCountryList"></div>
+                <div class="validation-message" id="bornCountryError"></div>
+            </div>
+            
+            <div class="form-group">
+                <label for="bornCity">Born City:</label>
+                <input type="text" id="bornCity" name="bornCity" 
+                       value="{{ user_data.bornCity if user_data else '' }}" 
+                       autocomplete="off" required>
+                <div class="dropdown-list" id="bornCityList"></div>
+                <div class="validation-message" id="bornCityError"></div>
+            </div>
+        </div>
+        
+        <div class="form-group full-width">
+            <label for="motivation">Research Motivation/Description:</label>
+            <textarea id="motivation" name="motivation" rows="4" 
+                      placeholder="Describe your research work and motivation, e.g., 'groundbreaking work in quantum mechanics and particle physics...'"
+                      required>{{ user_data.motivation if user_data else '' }}</textarea>
+            <small>Provide a detailed description of your research focus and achievements</small>
+        </div>
+        
+        <button type="submit" class="btn">Predict My Field</button>
+    </form>
+</div>
+
+{% if prediction %}
+<div class="results">
+    {% if user_data %}
+    <div class="submitted-data">
+        <h4>Your Research Profile</h4>
+        <div class="profile-grid">
+            <div class="profile-item"><strong>Gender:</strong> {{ user_data.gender|title }}</div>
+            <div class="profile-item"><strong>Age:</strong> {{ user_data.age }} years</div>
+            <div class="profile-item"><strong>Year:</strong> {{ user_data.year }}</div>
+            <div class="profile-item"><strong>Organization:</strong> {{ user_data.organizationName }}</div>
+            <div class="profile-item"><strong>Org Country:</strong> {{ user_data.organizationCountry }}</div>
+            <div class="profile-item"><strong>Born:</strong> {{ user_data.bornCity }}, {{ user_data.bornCountry }}</div>
+        </div>
+        <div class="motivation-display">
+            <strong>Research Motivation:</strong>
+            <p>{{ user_data.motivation }}</p>
+        </div>
+    </div>
+    {% endif %}
+    
+    <div class="prediction-results">
+        <h3>Predicted Nobel Prize Field: <span class="predicted-field">{{ prediction|title }}</span></h3>
+
+        {% if recommendations %}
+        <div class="recommendations-section">
+            <h4>Personalized Recommendations for {{ recommendations.field|title }}</h4>
+            
+            <div class="recommendation-grid">
+                <div class="recommendation-card">
+                    <h5>Top Institutions</h5>
+                    <ul>
+                        {% for inst in recommendations.top_institutions %}
+                        <li>{{ inst }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                
+                <div class="recommendation-card">
+                    <h5>Leading Countries</h5>
+                    <ul>
+                        {% for country in recommendations.top_countries %}
+                        <li>{{ country }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endif %}
+<script src="{{ url_for('static', filename='js/field_insights.js') }}"></script>
+{% endblock %}

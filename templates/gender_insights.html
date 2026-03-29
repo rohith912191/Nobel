@@ -1,0 +1,187 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-header">
+    <h2>Gender Analysis</h2>
+    <p>Predict gender patterns in Nobel Prize awards</p>
+</div>
+
+<form method="post" class="prediction-form" id="genderForm">
+    <div class="form-group">
+        <label for="category">Category:</label>
+        <select id="category" name="category" required>
+            <option value="">Select Category</option>
+            <option value="medicine" {{ 'selected' if user_data and user_data.category == 'medicine' else '' }}>Medicine</option>
+            <option value="economics" {{ 'selected' if user_data and user_data.category == 'economics' else '' }}>Economics</option>
+            <option value="peace" {{ 'selected' if user_data and user_data.category == 'peace' else '' }}>Peace</option>
+            <option value="literature" {{ 'selected' if user_data and user_data.category == 'literature' else '' }}>Literature</option>
+            <option value="chemistry" {{ 'selected' if user_data and user_data.category == 'chemistry' else '' }}>Chemistry</option>
+            <option value="physics" {{ 'selected' if user_data and user_data.category == 'physics' else '' }}>Physics</option>
+        </select>
+    </div>
+    
+    <div class="form-group">
+        <label for="organizationCountry">Organization Country:</label>
+        <input type="text" id="organizationCountry" name="organizationCountry" 
+               value="{{ user_data.organizationCountry if user_data else '' }}" 
+               autocomplete="off" required>
+        <div class="dropdown-list" id="orgCountryList"></div>
+        <div class="validation-message" id="orgCountryError"></div>
+    </div>
+    
+    <div class="form-group">
+        <label for="organizationName">Organization Name:</label>
+        <input type="text" id="organizationName" name="organizationName" 
+               value="{{ user_data.organizationName if user_data else '' }}" 
+               autocomplete="off" required>
+        <div class="dropdown-list" id="orgNameList"></div>
+        <div class="validation-message" id="orgNameError"></div>
+    </div>
+    
+    <div class="form-group">
+        <label for="bornCountry">Born Country:</label>
+        <input type="text" id="bornCountry" name="bornCountry" 
+               value="{{ user_data.bornCountry if user_data else '' }}" 
+               autocomplete="off" required>
+        <div class="dropdown-list" id="bornCountryList"></div>
+        <div class="validation-message" id="bornCountryError"></div>
+    </div>
+    
+    <div class="form-group">
+        <label for="bornCity">Born City:</label>
+        <input type="text" id="bornCity" name="bornCity" 
+               value="{{ user_data.bornCity if user_data else '' }}" 
+               autocomplete="off" required>
+        <div class="dropdown-list" id="bornCityList"></div>
+        <div class="validation-message" id="bornCityError"></div>
+    </div>
+    <div class="form-group">
+                <label for="age">Your Current Age:</label>
+                <input type="number" id="age" name="age" min="18" max="100" 
+                        required>
+    </div>
+    
+    <button type="submit" class="btn">Predict Gender</button>
+</form>
+
+{% if result %}
+<div class="results">
+    <!-- Display submitted data -->
+    {% if user_data %}
+    <div class="submitted-data">
+        <h4>Your Submitted Profile:</h4>
+        <div class="profile-grid">
+            <div class="profile-item"><strong>Category:</strong> {{ user_data.category }}</div>
+            <div class="profile-item"><strong>Organization Country:</strong> {{ user_data.organizationCountry }}</div>
+            <div class="profile-item"><strong>Organization Name:</strong> {{ user_data.organizationName }}</div>
+            <div class="profile-item"><strong>Born Country:</strong> {{ user_data.bornCountry }}</div>
+            <div class="profile-item"><strong>Born City:</strong> {{ user_data.bornCity }}</div>
+        </div>
+    </div>
+    {% endif %}
+    
+    <h3>{{ result }}</h3>
+    
+    {% if gender_probs %}
+    <h4>Gender Probabilities:</h4>
+    <table class="results-table">
+        <thead>
+            <tr>
+                <th>Gender</th>
+                <th>Probability</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for gender, prob in gender_probs.items() %}
+            <tr>
+                <td>{{ gender|title }}</td>
+                <td>{{ (prob * 100) | round(2) }}%</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% endif %}
+    
+    {% if male_reps and female_reps %}
+<div class="representation-tables">
+    <h3>Top Organizations in {{ user_data.category|title }} by Gender</h3>
+    <p class="category-context">Showing organizations with the highest Nobel laureate counts in {{ user_data.category|title }}</p>
+    
+    <div class="table-section">
+        <h4>Top Male Representations in {{ user_data.category|title }}:</h4>
+        <table class="results-table">
+            <thead>
+                <tr>
+                    <th>Rank</th>
+                    <th>Organization</th>
+                    <th>Country</th>
+                    <th>Male Laureates</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for rep in male_reps %}
+                <tr>
+                    <td>{{ loop.index }}</td>
+                    <td>{{ rep.organizationName }}</td>
+                    <td>{{ rep.organizationCountry }}</td>
+                    <td><strong>{{ rep.Count }}</strong></td>
+                </tr>
+                {% endfor %}
+                {% if not male_reps %}
+                <tr>
+                    <td colspan="4" style="text-align: center; font-style: italic;">
+                        No sufficient data for male laureates in {{ user_data.category|title }}
+                    </td>
+                </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+    
+    <div class="table-section">
+        <h4>Top Female Representations in {{ user_data.category|title }}:</h4>
+        <table class="results-table">
+            <thead>
+                <tr>
+                    <th>Rank</th>
+                    <th>Organization</th>
+                    <th>Country</th>
+                    <th>Female Laureates</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for rep in female_reps %}
+                <tr>
+                    <td>{{ loop.index }}</td>
+                    <td>{{ rep.organizationName }}</td>
+                    <td>{{ rep.organizationCountry }}</td>
+                    <td><strong>{{ rep.Count }}</strong></td>
+                </tr>
+                {% endfor %}
+                {% if not female_reps %}
+                <tr>
+                    <td colspan="4" style="text-align: center; font-style: italic;">
+                        No sufficient data for female laureates in {{ user_data.category|title }}
+                    </td>
+                </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+    
+    <div class="insights-box">
+        <h5> Insights for {{ user_data.category|title }}</h5>
+        <p>
+            Based on historical data, these organizations have the strongest track record for producing 
+            {{ user_data.category|title }} Nobel laureates by gender. Consider these institutions when planning 
+            your research career for maximum recognition potential.
+        </p>
+    </div>
+</div>
+{% endif %}
+</div>
+{% endif %}
+
+<script src="{{ url_for('static', filename='js/gender_insights.js') }}"></script>
+{% endblock %}

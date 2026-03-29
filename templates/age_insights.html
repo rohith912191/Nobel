@@ -1,0 +1,135 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-header">
+    <h2>Age Prediction Analysis</h2>
+    <p>Predict your Nobel Prize winning age based on research profile</p>
+</div>
+
+<form method="post" class="prediction-form" id="ageForm">
+    <div class="form-group">
+        <label for="gender">Gender:</label>
+        <select id="gender" name="gender" required>
+            <option value="">Select Gender</option>
+            <option value="male" {{ 'selected' if user_data and user_data.gender == 'male' else '' }}>Male</option>
+            <option value="female" {{ 'selected' if user_data and user_data.gender == 'female' else '' }}>Female</option>
+        </select>
+    </div>
+    
+    <div class="form-group">
+        <label for="bornCountry">Born Country:</label>
+        <input type="text" id="bornCountry" name="bornCountry" 
+               value="{{ user_data.bornCountry if user_data else '' }}" 
+               autocomplete="off" required>
+        <div class="dropdown-list" id="bornCountryList"></div>
+        <div class="validation-message" id="bornCountryError"></div>
+    </div>
+    
+    <div class="form-group">
+        <label for="organizationName">Organization Name:</label>
+        <input type="text" id="organizationName" name="organizationName" 
+               value="{{ user_data.organizationName if user_data else '' }}" 
+               autocomplete="off" required>
+        <div class="dropdown-list" id="organizationNameList"></div>
+        <div class="validation-message" id="organizationNameError"></div>
+    </div>
+    
+    <div class="form-group">
+        <label for="organizationCountry">Organization Country:</label>
+        <input type="text" id="organizationCountry" name="organizationCountry" 
+               value="{{ user_data.organizationCountry if user_data else '' }}" 
+               readonly>
+    </div>
+    
+    <div class="form-group">
+        <label for="category">Category:</label>
+        <select id="category" name="category" required>
+            <option value="">Select Category</option>
+            <option value="medicine" {{ 'selected' if user_data and user_data.category == 'medicine' else '' }}>Medicine</option>
+            <option value="economics" {{ 'selected' if user_data and user_data.category == 'economics' else '' }}>Economics</option>
+            <option value="peace" {{ 'selected' if user_data and user_data.category == 'peace' else '' }}>Peace</option>
+            <option value="literature" {{ 'selected' if user_data and user_data.category == 'literature' else '' }}>Literature</option>
+            <option value="chemistry" {{ 'selected' if user_data and user_data.category == 'chemistry' else '' }}>Chemistry</option>
+            <option value="physics" {{ 'selected' if user_data and user_data.category == 'physics' else '' }}>Physics</option>
+        </select>
+    </div>
+    
+    <div class="form-group">
+        <label for="birth_year">Birth Year:</label>
+        <input type="number" id="birth_year" name="birth_year" 
+               min="1970" max="2005" 
+               value="{{ user_data.birth_year if user_data else '' }}" required>
+    </div>
+    
+    <button type="submit" class="btn">Predict Age</button>
+</form>
+
+<!-- Rest of the template remains the same for results display -->
+{% if result %}
+<div class="results">
+    {% if user_data %}
+    <div class="submitted-data">
+        <h4>Your Submitted Profile:</h4>
+        <div class="profile-grid">
+            <div class="profile-item"><strong>Gender:</strong> {{ user_data.gender }}</div>
+            <div class="profile-item"><strong>Born Country:</strong> {{ user_data.bornCountry }}</div>
+            <div class="profile-item"><strong>Organization:</strong> {{ user_data.organizationName }}</div>
+            <div class="profile-item"><strong>Organization Country:</strong> {{ user_data.organizationCountry }}</div>
+            <div class="profile-item"><strong>Category:</strong> {{ user_data.category }}</div>
+            <div class="profile-item"><strong>Birth Year:</strong> {{ user_data.birth_year }}</div>
+            <div class="profile-item"><strong>Current Age:</strong> {{ result.current_age }} years</div>
+        </div>
+    </div>
+    {% endif %}
+    
+    <div class="prediction-results">
+        {% if result.adjusted_age %}
+        <div class="age-adjustment-notice">
+            <h3>Age Prediction with Adjustment</h3>
+            <p>{{ result.message }}</p>
+            <div class="age-comparison">
+                <div class="age-box original">
+                    <h4>Initial Prediction</h4>
+                    <span class="age-number">{{ result.original_age }}</span>
+                    <p>years (too close to current age)</p>
+                </div>
+                <div class="arrow">â†’</div>
+                <div class="age-box adjusted">
+                    <h4>Realistic Prediction</h4>
+                    <span class="age-number">{{ result.adjusted_age }}</span>
+                    <p>years (around {{ result.future_year }})</p>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <h3>{{ result.message }}</h3>
+        {% endif %}
+    </div>
+    
+    {% if top_orgs %}
+    <h4>Top 10 Organizations with Shortest Predicted Ages:</h4>
+    <table class="results-table">
+        <thead>
+            <tr>
+                <th>Organization</th>
+                <th>Country</th>
+                <th>Predicted Age</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for org in top_orgs %}
+            <tr>
+                <td>{{ org.organizationName }}</td>
+                <td>{{ org.organizationCountry }}</td>
+                <td>{{ "%.2f"|format(org.predicted_age) }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% endif %}
+</div>
+{% endif %}
+
+<script src="{{ url_for('static', filename='js/age_insights.js') }}"></script>
+{% endblock %}
